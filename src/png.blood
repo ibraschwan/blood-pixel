@@ -1,0 +1,263 @@
+/// A small PNG codec: decodes non-interlaced PNGs of every color type (1/2/4/8/16-bit) to 8-bit
+/// RGBA, and encodes 8-bit RGBA. Inflate and deflate come from `std.compress.deflate`.
+namespace bpixel
+
+pub struct Image {
+    pub width: u64,
+    pub height: u64,
+    /// `width * height * 4` bytes, row-major RGBA.
+    pub rgba: Vec<u8>,
+}
+
+@derive(Copy, Eq, Show)
+pub enum PngError {
+    NotPng,
+    Truncated,
+    BadChunk,
+    Unsupported { what: u64 },
+    BadData,
+}
+
+/// `Unsupported.what` codes, for messages.
+pub fn unsupported_name(what: u64) -> str {
+    if what == 1 { "interlaced (Adam7) PNG" }
+    else if what == 2 { "bit depth / color type combination" }
+    else if what == 3 { "compression or filter method" }
+    else { "feature" }
+}
+
+fn be32(d: [u8], at: u64) -> u64 {
+    (d[at].to_u64() << 24) | (d[at + 1].to_u64() << 16) | (d[at + 2].to_u64() << 8) | d[at + 3].to_u64()
+}
+
+pub fn decode_png(d: [u8]) -> Image fails { PngError } {
+    let sig: [u8; 8] = [137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8]
+    if d.len() < 8 || !(d[0..8] == sig) { fail PngError.NotPng }
+    let at: u64 = 8
+    let width: u64 = 0
+    let height: u64 = 0
+    let depth: u64 = 0
+    let ctype: u64 = 0
+    let seen_ihdr = false
+    let idat: Vec<u8> = Vec.new()
+    let palette: Vec<u8> = Vec.new()
+    let trns: Vec<u8> = Vec.new()
+    loop {
+        if at + 12 > d.len() { fail PngError.Truncated }
+        let len = be32(d, at)
+        let kind = be32(d, at + 4)
+        let body = at + 8
+        if body + len + 4 > d.len() { fail PngError.Truncated }
+        if kind == 0x49484452 {
+            // IHDR
+            if len != 13 { fail PngError.BadChunk }
+            width = be32(d, body)
+            height = be32(d, body + 4)
+            depth = d[body + 8].to_u64()
+            ctype = d[body + 9].to_u64()
+            if d[body + 10] != 0u8 || d[body + 11] != 0u8 { fail PngError.Unsupported { what: 3 } }
+            if d[body + 12] != 0u8 { fail PngError.Unsupported { what: 1 } }
+            seen_ihdr = true
+        } else if kind == 0x504c5445 {
+            for i in body..body + len { palette.push(d[i]) }
+        } else if kind == 0x74524e53 {
+            for i in body..body + len { trns.push(d[i]) }
+        } else if kind == 0x49444154 {
+            idat.reserve(len)
+            for i in body..body + len { idat.push(d[i]) }
+        } else if kind == 0x49454e44 {
+            break
+        }
+        at = body + len + 4
+    }
+    if !seen_ihdr || width == 0 || height == 0 { fail PngError.BadChunk }
+    let channels: u64 = if ctype == 0 { 1 } else if ctype == 2 { 3 } else if ctype == 3 { 1 } else if ctype == 4 { 2 } else if ctype == 6 { 4 } else { 0 }
+    if channels == 0 { fail PngError.Unsupported { what: 2 } }
+    let depth_ok = if ctype == 0 { depth == 1 || depth == 2 || depth == 4 || depth == 8 || depth == 16 }
+        else if ctype == 3 { depth == 1 || depth == 2 || depth == 4 || depth == 8 }
+        else { depth == 8 || depth == 16 }
+    if !depth_ok { fail PngError.Unsupported { what: 2 } }
+    let bits_per_px = channels * depth
+    let row_bytes = (width * bits_per_px + 7) / 8
+    let expected = height * (row_bytes + 1)
+    let raw = std.compress.deflate.inflate_zlib(idat, std.compress.deflate.Options { max_out: expected, size_hint: expected }) catch {
+        _ => { fail PngError.BadData }
+    }
+    if raw.len() != expected { fail PngError.BadData }
+    let bpp = std.num.max((bits_per_px + 7) / 8, 1)
+    unfilter(mut raw, row_bytes, height, bpp)?
+    let rgba: Vec<u8> = Vec.filled(width * height * 4, 0u8)
+    to_rgba(raw, mut rgba, width, height, row_bytes, ctype, depth, palette, trns)
+    Image { width, height, rgba }
+}
+
+fn paeth(a: u64, b: u64, c: u64) -> u64 {
+    let p = a.to_i64() + b.to_i64() - c.to_i64()
+    let pa = (p - a.to_i64()).abs()
+    let pb = (p - b.to_i64()).abs()
+    let pc = (p - c.to_i64()).abs()
+    if pa <= pb && pa <= pc { a } else if pb <= pc { b } else { c }
+}
+
+/// Undoes the per-row filters in place; row `y` is `raw[y*(rb+1)+1 ..]` after its filter byte.
+@overflow(wrap)
+fn unfilter(mut raw: Vec<u8>, rb: u64, h: u64, bpp: u64) fails { PngError } {
+    let stride = rb + 1
+    for y in 0..h {
+        let row = y * stride + 1
+        let prev = row - stride
+        let f = raw[row - 1]
+        if f == 0u8 {
+        } else if f == 1u8 {
+            for i in bpp..rb { raw[row + i] = raw[row + i] + raw[row + i - bpp] }
+        } else if f == 2u8 {
+            if y > 0 {
+                for i in 0..rb { raw[row + i] = raw[row + i] + raw[prev + i] }
+            }
+        } else if f == 3u8 {
+            for i in 0..rb {
+                let left: u64 = if i >= bpp { raw[row + i - bpp].to_u64() } else { 0 }
+                let up: u64 = if y > 0 { raw[prev + i].to_u64() } else { 0 }
+                raw[row + i] = raw[row + i] + ((left + up) / 2).to_u8()
+            }
+        } else if f == 4u8 {
+            for i in 0..rb {
+                let left: u64 = if i >= bpp { raw[row + i - bpp].to_u64() } else { 0 }
+                let up: u64 = if y > 0 { raw[prev + i].to_u64() } else { 0 }
+                let ul: u64 = if y > 0 && i >= bpp { raw[prev + i - bpp].to_u64() } else { 0 }
+                raw[row + i] = raw[row + i] + paeth(left, up, ul).to_u8()
+            }
+        } else {
+            fail PngError.BadData
+        }
+    }
+}
+
+/// Sample `idx` of a row of `depth`-bit samples, as an 8-bit value. With `scale`, 16-bit and
+/// 1/2/4-bit samples are rescaled to 0..255 with rounding, as pngjs does.
+fn sample(raw: Vec<u8>, row: u64, idx: u64, depth: u64, scale: bool) -> u64 {
+    if depth == 8 { return raw[row + idx].to_u64() }
+    if depth == 16 {
+        let v = (raw[row + idx * 2].to_u64() << 8) | raw[row + idx * 2 + 1].to_u64()
+        return if scale { (v * 510 + 65535) / 131070 } else { v }
+    }
+    let per = 8 / depth
+    let byte = raw[row + idx / per].to_u64()
+    let shift = 8 - depth * (idx % per + 1)
+    let v = (byte >> shift) & ((1 << depth) - 1)
+    if scale { v * 255 / ((1 << depth) - 1) } else { v }
+}
+
+fn to_rgba(raw: Vec<u8>, mut out: Vec<u8>, w: u64, h: u64, rb: u64, ctype: u64, depth: u64, palette: Vec<u8>, trns: Vec<u8>) {
+    let stride = rb + 1
+    // tRNS for gray/RGB: one transparent color, compared at full sample precision
+    let has_key = trns.len() >= 2 && (ctype == 0 || ctype == 2)
+    for y in 0..h {
+        let row = y * stride + 1
+        let o = y * w * 4
+        if ctype == 6 && depth == 8 {
+            for i in 0..w * 4 { out[o + i] = raw[row + i] }
+            continue
+        }
+        if ctype == 2 && depth == 8 && !has_key {
+            for x in 0..w {
+                out[o + x * 4] = raw[row + x * 3]
+                out[o + x * 4 + 1] = raw[row + x * 3 + 1]
+                out[o + x * 4 + 2] = raw[row + x * 3 + 2]
+                out[o + x * 4 + 3] = 255u8
+            }
+            continue
+        }
+        for x in 0..w {
+            let p = o + x * 4
+            if ctype == 3 {
+                let idx = sample(raw, row, x, depth, false)
+                if idx * 3 + 2 < palette.len() {
+                    out[p] = palette[idx * 3]
+                    out[p + 1] = palette[idx * 3 + 1]
+                    out[p + 2] = palette[idx * 3 + 2]
+                }
+                out[p + 3] = if idx < trns.len() { trns[idx] } else { 255u8 }
+            } else if ctype == 0 || ctype == 4 {
+                let ch: u64 = if ctype == 0 { 1 } else { 2 }
+                let g = sample(raw, row, x * ch, depth, true).to_u8()
+                out[p] = g
+                out[p + 1] = g
+                out[p + 2] = g
+                out[p + 3] = if ctype == 4 { sample(raw, row, x * 2 + 1, depth, true).to_u8() } else { 255u8 }
+                if has_key && ctype == 0 && full_sample(raw, row, x, depth) == ((trns[0].to_u64() << 8) | trns[1].to_u64()) {
+                    // pngjs clears the whole pixel for a tRNS color key
+                    out[p] = 0u8
+                    out[p + 1] = 0u8
+                    out[p + 2] = 0u8
+                    out[p + 3] = 0u8
+                }
+            } else {
+                let ch: u64 = if ctype == 2 { 3 } else { 4 }
+                out[p] = sample(raw, row, x * ch, depth, true).to_u8()
+                out[p + 1] = sample(raw, row, x * ch + 1, depth, true).to_u8()
+                out[p + 2] = sample(raw, row, x * ch + 2, depth, true).to_u8()
+                out[p + 3] = if ctype == 6 { sample(raw, row, x * 4 + 3, depth, true).to_u8() } else { 255u8 }
+                if has_key && ctype == 2 && trns.len() >= 6 {
+                    let r = full_sample(raw, row, x * 3, depth)
+                    let g = full_sample(raw, row, x * 3 + 1, depth)
+                    let b = full_sample(raw, row, x * 3 + 2, depth)
+                    if r == ((trns[0].to_u64() << 8) | trns[1].to_u64()) && g == ((trns[2].to_u64() << 8) | trns[3].to_u64()) && b == ((trns[4].to_u64() << 8) | trns[5].to_u64()) {
+                        out[p] = 0u8
+                        out[p + 1] = 0u8
+                        out[p + 2] = 0u8
+                        out[p + 3] = 0u8
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Sample `idx` at its stored precision (for tRNS color keys).
+fn full_sample(raw: Vec<u8>, row: u64, idx: u64, depth: u64) -> u64 {
+    if depth == 16 { return (raw[row + idx * 2].to_u64() << 8) | raw[row + idx * 2 + 1].to_u64() }
+    sample(raw, row, idx, depth, false)
+}
+
+fn push_chunk(mut out: Vec<u8>, kind: [u8], body: [u8]) {
+    out.push_u32_be(body.len().to_u32())
+    let start = out.len()
+    for b in kind { out.push(b) }
+    for b in body { out.push(b) }
+    let crc = std.hash.crc32(out.view_of()[start..out.len()])
+    out.push_u32_be(crc)
+}
+
+/// An 8-bit RGBA PNG of `rgba` (`w * h * 4` bytes), rows filtered with `Sub`.
+@overflow(wrap)
+pub fn encode_png(w: u64, h: u64, rgba: [u8]) -> Vec<u8> {
+    let out: Vec<u8> = Vec.with_capacity(rgba.len() / 4 + 1024)
+    let sig: [u8; 8] = [137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8]
+    for b in sig { out.push(b) }
+    let ihdr: Vec<u8> = Vec.new()
+    ihdr.push_u32_be(w.to_u32())
+    ihdr.push_u32_be(h.to_u32())
+    ihdr.push(8u8)
+    ihdr.push(6u8)
+    ihdr.push(0u8)
+    ihdr.push(0u8)
+    ihdr.push(0u8)
+    push_chunk(mut out, b"IHDR", ihdr)
+    let stride = w * 4 + 1
+    let filtered: Vec<u8> = Vec.filled(h * stride, 0u8)
+    for y in 0..h {
+        let row = y * stride
+        let src = y * w * 4
+        filtered[row] = 1u8
+        for i in 0..4 {
+            if i < w * 4 { filtered[row + 1 + i] = rgba[src + i] }
+        }
+        for i in 4..w * 4 { filtered[row + 1 + i] = rgba[src + i] - rgba[src + i - 4] }
+    }
+    let z = std.compress.deflate.deflate_zlib_level(filtered, 1u8)
+    push_chunk(mut out, b"IDAT", z)
+    let empty: Vec<u8> = Vec.new()
+    push_chunk(mut out, b"IEND", empty)
+    out
+}

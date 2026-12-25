@@ -1,0 +1,21 @@
+/// C ABI / WebAssembly entry point: compare two RGBA buffers already in memory.
+namespace bpixel
+
+/// Compares `a` and `b` (`w * h * 4` bytes each) with pixelmatch's rules and writes the diff image
+/// to `out` (same size; pass an empty slice to skip drawing). Returns the number of different
+/// pixels, or `u64::MAX` when the sizes do not match. `flags`: bit 0 include anti-aliased pixels,
+/// bit 1 diff mask, bit 2 plain white background instead of the checkerboard.
+@export("blood_pixel_match")
+pub fn blood_pixel_match(a: [u8], b: [u8], mut out: [u8], w: u32, h: u32, threshold: f64, alpha: f64, flags: u32) -> u64 {
+    let n = w.to_u64() * h.to_u64() * 4
+    if a.len() != n || b.len() != n || (out.len() != 0 && out.len() != n) { return std.u64.MAX }
+    let o = MatchOptions {
+        threshold,
+        alpha,
+        include_aa: (flags & 1u32) != 0u32,
+        diff_mask: (flags & 2u32) != 0u32,
+        checkerboard: (flags & 4u32) == 0u32,
+    }
+    let r = match_rgba(a, b, w.to_u64(), h.to_u64(), o, out.len() != 0, mut out)
+    r.diff
+}

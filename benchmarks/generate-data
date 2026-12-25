@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Seeded screenshot-like PNG pairs for the blood-pixel benchmark (needs Pillow).
+
+Usage: benchmarks/generate-data [OUT_DIR]
+Writes, for 1920x1080 ("fhd") and 3840x2160 ("4k"):
+  <res>-same.{a,b}.png     identical images
+  <res>-small.{a,b}.png    a button label, a moved card and a 1 px border change
+  <res>-full.{a,b}.png     two unrelated pages
+and the same pairs as raw RGBA (<name>.rgba) decoded by the reference decoder (pngjs) when
+PIXELMATCH_DIR is set, else by Pillow.
+"""
+import os
+import random
+import subprocess
+import sys
+
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def page(seed, w, h, variant=0):
+    rng = random.Random(seed)
+    s = w / 1920
+    img = Image.new("RGBA", (w, h), (246, 248, 250, 255))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, w, int(64 * s)], fill=(36, 41, 47, 255))
+    for i in range(6):
+        d.text((int((40 + i * 140) * s), int(24 * s)), f"Menu {i}", fill=(255, 255, 255, 255))
+    y = int(100 * s)
+    card = 0
+    while y < h - int(120 * s):
+        x = int(40 * s)
+        while x < w - int(400 * s):
+            cw, ch = int(rng.randrange(260, 420) * s), int(rng.randrange(120, 260) * s)
+            dx = int(7 * s) if (variant and card == 5) else 0
+            d.rounded_rectangle([x + dx, y, x + dx + cw, y + ch], radius=int(10 * s), fill=(255, 255, 255, 255),
+                                outline=(208, 215, 222, 255), width=max(1, int(s)) + (1 if variant and card == 9 else 0))
+            for k in range(rng.randrange(2, 6)):
+                d.text((x + dx + int(16 * s), y + int((16 + 22 * k) * s)), "Lorem ipsum %d dolor sit amet" % rng.randrange(1000),
+                       fill=(31, 35, 40, 255))
+            d.ellipse([x + cw - int(60 * s), y + int(14 * s), x + cw - int(20 * s), y + int(54 * s)],
+                      fill=(rng.randrange(256), rng.randrange(256), rng.randrange(256), 255))
+            label = "Save" if not (variant and card == 2) else "Send"
+            d.rounded_rectangle([x + int(16 * s), y + ch - int(44 * s), x + int(110 * s), y + ch - int(14 * s)],
+                                radius=int(6 * s), fill=(31, 136, 61, 255))
+            d.text((x + int(40 * s), y + ch - int(36 * s)), label, fill=(255, 255, 255, 255))
+            x += cw + int(24 * s)
+            card += 1
+        y += int(290 * s)
+    # Downsample from 2x for real anti-aliased edges, like a browser screenshot.
+    return img
+
+
+def render(seed, w, h, variant=0):
+    return page(seed, w * 2, h * 2, variant).resize((w, h), Image.LANCZOS)
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "data")
+    os.makedirs(out, exist_ok=True)
+    ref = os.path.join(os.path.dirname(HERE), "tests", "pm_ref.mjs")
+    for res, (w, h) in (("fhd", (1920, 1080)), ("4k", (3840, 2160))):
+        pairs = {
+            "same": (render(1, w, h), render(1, w, h)),
+            "small": (render(1, w, h), render(1, w, h, variant=1)),
+            "full": (render(1, w, h), render(2, w, h)),
+        }
+        for kind, (a, b) in pairs.items():
+            for tag, img in (("a", a), ("b", b)):
+                base = os.path.join(out, f"{res}-{kind}.{tag}")
+                if os.path.exists(base + ".png") and os.path.exists(base + ".rgba"):
+                    continue
+                img.save(base + ".png")
+                if os.environ.get("PIXELMATCH_DIR"):
+                    subprocess.run(["node", ref, "decode", base + ".png", base + ".rgba"], check=True, capture_output=True)
+                else:
+                    with open(base + ".rgba", "wb") as f:
+                        f.write(Image.open(base + ".png").convert("RGBA").tobytes())
+                print("wrote", base + ".png")
+
+
+if __name__ == "__main__":
+    main()

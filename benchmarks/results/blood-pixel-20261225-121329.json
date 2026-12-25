@@ -1,0 +1,1307 @@
+{
+ "environment": {
+  "date_utc": "2026-12-25T09:13:28Z",
+  "load_average_1_5_15min": "7.17 8.57 9.00",
+  "os": "Darwin 27.0.0 arm64",
+  "python": "3.9.6",
+  "blood": "blood 0.0.22 (#609f4152, store vintage #97d9c993)",
+  "cpu": "Apple M5",
+  "cores": "10",
+  "ram_bytes": "34359738368",
+  "node": "v26.11.0",
+  "pixelmatch": "7.2.0",
+  "pngjs": "7.0.0"
+ },
+ "cases": [
+  {
+   "case": "end to end, fhd 1920x1080, same (0 different pixels)",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-pixel",
+     "argv": "./blood-pixel $DATA/pixel/fhd-same.a.png $DATA/pixel/fhd-same.b.png -o $TMP/bpixel-bench-9ir4qtii/ours.png --regions 0",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.030445792000000083,
+       "user_s": 0.025873999999999998,
+       "sys_s": 0.0028369999999999997,
+       "cpu_s": 0.028710999999999997,
+       "maxrss_bytes": 28262400.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.028996167000000295,
+       "user_s": 0.02454,
+       "sys_s": 0.0026409999999999997,
+       "cpu_s": 0.027181,
+       "maxrss_bytes": 28262400.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.030024583000000327,
+       "user_s": 0.025269,
+       "sys_s": 0.002881,
+       "cpu_s": 0.02815,
+       "maxrss_bytes": 28246016.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03151108300000027,
+       "user_s": 0.025981999999999998,
+       "sys_s": 0.003434,
+       "cpu_s": 0.029415999999999998,
+       "maxrss_bytes": 28246016.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03213620800000028,
+       "user_s": 0.026638,
+       "sys_s": 0.0032229999999999997,
+       "cpu_s": 0.029861,
+       "maxrss_bytes": 28246016.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.032968499999999956,
+       "user_s": 0.026455,
+       "sys_s": 0.003748,
+       "cpu_s": 0.030203,
+       "maxrss_bytes": 28246016.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.032526125000000405,
+       "user_s": 0.026379999999999997,
+       "sys_s": 0.0034249999999999997,
+       "cpu_s": 0.029804999999999998,
+       "maxrss_bytes": 28262400.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.030919957999999248,
+       "user_s": 0.025921,
+       "sys_s": 0.00309,
+       "cpu_s": 0.029011,
+       "maxrss_bytes": 28262400.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.02979250000000011,
+       "user_s": 0.024866,
+       "sys_s": 0.002917,
+       "cpu_s": 0.027783,
+       "maxrss_bytes": 28262400.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.031452041999999736,
+       "user_s": 0.025797,
+       "sys_s": 0.0034119999999999997,
+       "cpu_s": 0.029209,
+       "maxrss_bytes": 28262400.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.031185999999999492,
+     "min_wall_s": 0.028996167000000295,
+     "max_wall_s": 0.032968499999999956,
+     "median_cpu_s": 0.029109999999999997,
+     "peak_rss_mb": 26.953125
+    },
+    {
+     "name": "pixelmatch CLI (node)",
+     "argv": "node ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/pixelmatch/bin/pixelmatch $DATA/pixel/fhd-same.a.png $DATA/pixel/fhd-same.b.png $TMP/bpixel-bench-9ir4qtii/pm.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.2084751250000001,
+       "user_s": 0.213298,
+       "sys_s": 0.024652,
+       "cpu_s": 0.23795,
+       "maxrss_bytes": 130891776.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.23658383299999963,
+       "user_s": 0.225932,
+       "sys_s": 0.027479999999999997,
+       "cpu_s": 0.25341199999999997,
+       "maxrss_bytes": 130547712.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.20734158299999983,
+       "user_s": 0.213342,
+       "sys_s": 0.022158,
+       "cpu_s": 0.23550000000000001,
+       "maxrss_bytes": 131039232.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2020762079999998,
+       "user_s": 0.20767,
+       "sys_s": 0.021251,
+       "cpu_s": 0.22892099999999999,
+       "maxrss_bytes": 131317760.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.277714708,
+       "user_s": 0.25868599999999997,
+       "sys_s": 0.034943,
+       "cpu_s": 0.293629,
+       "maxrss_bytes": 131104768.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2712111250000002,
+       "user_s": 0.249807,
+       "sys_s": 0.038769,
+       "cpu_s": 0.288576,
+       "maxrss_bytes": 131121152.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.22318283400000016,
+       "user_s": 0.22700199999999998,
+       "sys_s": 0.027108999999999998,
+       "cpu_s": 0.254111,
+       "maxrss_bytes": 131301376.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.20172941700000013,
+       "user_s": 0.20782699999999998,
+       "sys_s": 0.021041999999999998,
+       "cpu_s": 0.228869,
+       "maxrss_bytes": 130777088.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.25785170899999965,
+       "user_s": 0.245796,
+       "sys_s": 0.03251,
+       "cpu_s": 0.278306,
+       "maxrss_bytes": 130990080.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2559252920000006,
+       "user_s": 0.24376499999999998,
+       "sys_s": 0.034408999999999995,
+       "cpu_s": 0.278174,
+       "maxrss_bytes": 131301376.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.2298833334999999,
+     "min_wall_s": 0.20172941700000013,
+     "max_wall_s": 0.277714708,
+     "median_cpu_s": 0.2537615,
+     "peak_rss_mb": 125.234375
+    }
+   ]
+  },
+  {
+   "case": "end to end, fhd 1920x1080, small (1282 different pixels)",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-pixel",
+     "argv": "./blood-pixel $DATA/pixel/fhd-small.a.png $DATA/pixel/fhd-small.b.png -o $TMP/bpixel-bench-9ir4qtii/ours.png --regions 0",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.04176787499999968,
+       "user_s": 0.032151,
+       "sys_s": 0.005521,
+       "cpu_s": 0.037672,
+       "maxrss_bytes": 28966912.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.041554584000000006,
+       "user_s": 0.032621,
+       "sys_s": 0.004778,
+       "cpu_s": 0.037398999999999995,
+       "maxrss_bytes": 28753920.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03635599999999961,
+       "user_s": 0.029945999999999997,
+       "sys_s": 0.0038629999999999997,
+       "cpu_s": 0.033809,
+       "maxrss_bytes": 28688384.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03721020900000127,
+       "user_s": 0.030187,
+       "sys_s": 0.0041849999999999995,
+       "cpu_s": 0.034372,
+       "maxrss_bytes": 28688384.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03658583300000018,
+       "user_s": 0.030883999999999998,
+       "sys_s": 0.003708,
+       "cpu_s": 0.034592,
+       "maxrss_bytes": 28672000.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03538479200000033,
+       "user_s": 0.029495,
+       "sys_s": 0.003988,
+       "cpu_s": 0.033483,
+       "maxrss_bytes": 28688384.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03626687499999903,
+       "user_s": 0.030063999999999997,
+       "sys_s": 0.00377,
+       "cpu_s": 0.033833999999999996,
+       "maxrss_bytes": 28672000.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03734920800000019,
+       "user_s": 0.030352999999999998,
+       "sys_s": 0.004334,
+       "cpu_s": 0.034686999999999996,
+       "maxrss_bytes": 28672000.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.037984916999999285,
+       "user_s": 0.031094,
+       "sys_s": 0.004704,
+       "cpu_s": 0.035797999999999996,
+       "maxrss_bytes": 28688384.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.14928825000000145,
+       "user_s": 0.043307,
+       "sys_s": 0.005998,
+       "cpu_s": 0.049305,
+       "maxrss_bytes": 28721152.0,
+       "exit": 1.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.03727970850000073,
+     "min_wall_s": 0.03538479200000033,
+     "max_wall_s": 0.14928825000000145,
+     "median_cpu_s": 0.0346395,
+     "peak_rss_mb": 27.625
+    },
+    {
+     "name": "pixelmatch CLI (node)",
+     "argv": "node ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/pixelmatch/bin/pixelmatch $DATA/pixel/fhd-small.a.png $DATA/pixel/fhd-small.b.png $TMP/bpixel-bench-9ir4qtii/pm.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.2833275420000003,
+       "user_s": 0.274837,
+       "sys_s": 0.031459,
+       "cpu_s": 0.306296,
+       "maxrss_bytes": 132956160.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.30661970800000127,
+       "user_s": 0.281514,
+       "sys_s": 0.039258999999999995,
+       "cpu_s": 0.320773,
+       "maxrss_bytes": 132628480.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.24791229200000053,
+       "user_s": 0.254809,
+       "sys_s": 0.029723,
+       "cpu_s": 0.284532,
+       "maxrss_bytes": 133038080.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.264340958,
+       "user_s": 0.263329,
+       "sys_s": 0.029075,
+       "cpu_s": 0.292404,
+       "maxrss_bytes": 132677632.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.3516557080000009,
+       "user_s": 0.323253,
+       "sys_s": 0.043946,
+       "cpu_s": 0.367199,
+       "maxrss_bytes": 133529600.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.29197354199999914,
+       "user_s": 0.26950599999999997,
+       "sys_s": 0.042534999999999996,
+       "cpu_s": 0.31204099999999996,
+       "maxrss_bytes": 132890624.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2711310410000003,
+       "user_s": 0.262621,
+       "sys_s": 0.03922,
+       "cpu_s": 0.30184099999999997,
+       "maxrss_bytes": 132579328.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.3487024999999999,
+       "user_s": 0.303278,
+       "sys_s": 0.047311,
+       "cpu_s": 0.350589,
+       "maxrss_bytes": 132202496.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.27587662500000043,
+       "user_s": 0.26986,
+       "sys_s": 0.038195,
+       "cpu_s": 0.30805499999999997,
+       "maxrss_bytes": 132448256.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.24068670800000014,
+       "user_s": 0.24365499999999998,
+       "sys_s": 0.030546,
+       "cpu_s": 0.274201,
+       "maxrss_bytes": 132694016.0,
+       "exit": 66.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.2796020835000004,
+     "min_wall_s": 0.24068670800000014,
+     "max_wall_s": 0.3516557080000009,
+     "median_cpu_s": 0.3071755,
+     "peak_rss_mb": 127.34375
+    }
+   ]
+  },
+  {
+   "case": "end to end, fhd 1920x1080, full (121112 different pixels)",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-pixel",
+     "argv": "./blood-pixel $DATA/pixel/fhd-full.a.png $DATA/pixel/fhd-full.b.png -o $TMP/bpixel-bench-9ir4qtii/ours.png --regions 0",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.040074208000000056,
+       "user_s": 0.034581,
+       "sys_s": 0.0034869999999999996,
+       "cpu_s": 0.038068,
+       "maxrss_bytes": 29753344.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.050575874999999826,
+       "user_s": 0.038797,
+       "sys_s": 0.0052439999999999995,
+       "cpu_s": 0.044041,
+       "maxrss_bytes": 30031872.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.05098095800000024,
+       "user_s": 0.039339,
+       "sys_s": 0.005227,
+       "cpu_s": 0.044566,
+       "maxrss_bytes": 29851648.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.047112999999999516,
+       "user_s": 0.037964,
+       "sys_s": 0.005736,
+       "cpu_s": 0.043699999999999996,
+       "maxrss_bytes": 29720576.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.04330908300000047,
+       "user_s": 0.035981,
+       "sys_s": 0.004262999999999999,
+       "cpu_s": 0.040244,
+       "maxrss_bytes": 29868032.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.051622666000000095,
+       "user_s": 0.03948,
+       "sys_s": 0.005039,
+       "cpu_s": 0.044519,
+       "maxrss_bytes": 29851648.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.04452133299999872,
+       "user_s": 0.037334,
+       "sys_s": 0.004824999999999999,
+       "cpu_s": 0.042159,
+       "maxrss_bytes": 29966336.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03928224999999941,
+       "user_s": 0.034019,
+       "sys_s": 0.003535,
+       "cpu_s": 0.037554000000000004,
+       "maxrss_bytes": 29736960.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.03944116599999958,
+       "user_s": 0.034443999999999995,
+       "sys_s": 0.003013,
+       "cpu_s": 0.037457,
+       "maxrss_bytes": 29736960.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.05170620800000236,
+       "user_s": 0.038911,
+       "sys_s": 0.005183,
+       "cpu_s": 0.044094,
+       "maxrss_bytes": 29769728.0,
+       "exit": 1.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.04581716649999912,
+     "min_wall_s": 0.03928224999999941,
+     "max_wall_s": 0.05170620800000236,
+     "median_cpu_s": 0.042929499999999995,
+     "peak_rss_mb": 28.640625
+    },
+    {
+     "name": "pixelmatch CLI (node)",
+     "argv": "node ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/pixelmatch/bin/pixelmatch $DATA/pixel/fhd-full.a.png $DATA/pixel/fhd-full.b.png $TMP/bpixel-bench-9ir4qtii/pm.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.2333102500000006,
+       "user_s": 0.243444,
+       "sys_s": 0.024593999999999998,
+       "cpu_s": 0.268038,
+       "maxrss_bytes": 134283264.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.331089167,
+       "user_s": 0.309038,
+       "sys_s": 0.042083999999999996,
+       "cpu_s": 0.351122,
+       "maxrss_bytes": 133840896.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2915611250000012,
+       "user_s": 0.288072,
+       "sys_s": 0.036916,
+       "cpu_s": 0.324988,
+       "maxrss_bytes": 133955584.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.27018125000000026,
+       "user_s": 0.27288,
+       "sys_s": 0.034159999999999996,
+       "cpu_s": 0.30704,
+       "maxrss_bytes": 133595136.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.24606433399999972,
+       "user_s": 0.253057,
+       "sys_s": 0.029901999999999998,
+       "cpu_s": 0.28295899999999996,
+       "maxrss_bytes": 133873664.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.35780795799999865,
+       "user_s": 0.326578,
+       "sys_s": 0.038432999999999995,
+       "cpu_s": 0.365011,
+       "maxrss_bytes": 133890048.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.29322458300000065,
+       "user_s": 0.282188,
+       "sys_s": 0.035198,
+       "cpu_s": 0.317386,
+       "maxrss_bytes": 133775360.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.23344691599999834,
+       "user_s": 0.24304399999999998,
+       "sys_s": 0.024685,
+       "cpu_s": 0.267729,
+       "maxrss_bytes": 134316032.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.22442016599999803,
+       "user_s": 0.238081,
+       "sys_s": 0.021393,
+       "cpu_s": 0.259474,
+       "maxrss_bytes": 134004736.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.2987210420000004,
+       "user_s": 0.288803,
+       "sys_s": 0.033294,
+       "cpu_s": 0.32209699999999997,
+       "maxrss_bytes": 133545984.0,
+       "exit": 66.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.28087118750000073,
+     "min_wall_s": 0.22442016599999803,
+     "max_wall_s": 0.35780795799999865,
+     "median_cpu_s": 0.31221299999999996,
+     "peak_rss_mb": 128.09375
+    }
+   ]
+  },
+  {
+   "case": "end to end, 4k 3840x2160, same (0 different pixels)",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-pixel",
+     "argv": "./blood-pixel $DATA/pixel/4k-same.a.png $DATA/pixel/4k-same.b.png -o $TMP/bpixel-bench-9ir4qtii/ours.png --regions 0",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.1200941670000013,
+       "user_s": 0.09280999999999999,
+       "sys_s": 0.012279,
+       "cpu_s": 0.10508899999999999,
+       "maxrss_bytes": 103235584.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09725166599999824,
+       "user_s": 0.084743,
+       "sys_s": 0.008379,
+       "cpu_s": 0.093122,
+       "maxrss_bytes": 102842368.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10761212499999928,
+       "user_s": 0.090131,
+       "sys_s": 0.011292,
+       "cpu_s": 0.101423,
+       "maxrss_bytes": 103251968.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.0987091669999991,
+       "user_s": 0.085495,
+       "sys_s": 0.008525999999999999,
+       "cpu_s": 0.094021,
+       "maxrss_bytes": 102842368.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09654162500000041,
+       "user_s": 0.084035,
+       "sys_s": 0.008135,
+       "cpu_s": 0.09217,
+       "maxrss_bytes": 102825984.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.0986032920000035,
+       "user_s": 0.085948,
+       "sys_s": 0.00932,
+       "cpu_s": 0.09526799999999999,
+       "maxrss_bytes": 103251968.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09875141700000256,
+       "user_s": 0.086895,
+       "sys_s": 0.007702,
+       "cpu_s": 0.094597,
+       "maxrss_bytes": 102825984.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1001084160000012,
+       "user_s": 0.08798299999999999,
+       "sys_s": 0.009271,
+       "cpu_s": 0.097254,
+       "maxrss_bytes": 102825984.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1000022499999993,
+       "user_s": 0.08832,
+       "sys_s": 0.008128,
+       "cpu_s": 0.09644799999999999,
+       "maxrss_bytes": 102825984.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.09283741699999837,
+       "user_s": 0.082484,
+       "sys_s": 0.008329999999999999,
+       "cpu_s": 0.090814,
+       "maxrss_bytes": 102842368.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.09873029200000083,
+     "min_wall_s": 0.09283741699999837,
+     "max_wall_s": 0.1200941670000013,
+     "median_cpu_s": 0.0949325,
+     "peak_rss_mb": 98.46875
+    },
+    {
+     "name": "pixelmatch CLI (node)",
+     "argv": "node ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/pixelmatch/bin/pixelmatch $DATA/pixel/4k-same.a.png $DATA/pixel/4k-same.b.png $TMP/bpixel-bench-9ir4qtii/pm.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.6476912920000011,
+       "user_s": 0.587822,
+       "sys_s": 0.06338099999999999,
+       "cpu_s": 0.651203,
+       "maxrss_bytes": 290193408.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.7077890410000016,
+       "user_s": 0.6400279999999999,
+       "sys_s": 0.06462899999999999,
+       "cpu_s": 0.7046569999999999,
+       "maxrss_bytes": 290947072.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.7516270840000026,
+       "user_s": 0.667264,
+       "sys_s": 0.07413299999999999,
+       "cpu_s": 0.741397,
+       "maxrss_bytes": 290111488.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.598730916000001,
+       "user_s": 0.576843,
+       "sys_s": 0.052287999999999994,
+       "cpu_s": 0.629131,
+       "maxrss_bytes": 290357248.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.630754207999999,
+       "user_s": 0.593584,
+       "sys_s": 0.053829999999999996,
+       "cpu_s": 0.647414,
+       "maxrss_bytes": 290521088.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.6086996249999999,
+       "user_s": 0.5737249999999999,
+       "sys_s": 0.059319,
+       "cpu_s": 0.6330439999999999,
+       "maxrss_bytes": 290619392.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5660400830000007,
+       "user_s": 0.55884,
+       "sys_s": 0.039576,
+       "cpu_s": 0.5984160000000001,
+       "maxrss_bytes": 289816576.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5718744999999998,
+       "user_s": 0.569135,
+       "sys_s": 0.041804,
+       "cpu_s": 0.6109389999999999,
+       "maxrss_bytes": 290275328.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5531405840000012,
+       "user_s": 0.5475409999999999,
+       "sys_s": 0.039068,
+       "cpu_s": 0.5866089999999999,
+       "maxrss_bytes": 290635776.0,
+       "exit": 0.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5432629999999996,
+       "user_s": 0.544804,
+       "sys_s": 0.035854,
+       "cpu_s": 0.5806579999999999,
+       "maxrss_bytes": 290537472.0,
+       "exit": 0.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.6037152705000004,
+     "min_wall_s": 0.5432629999999996,
+     "max_wall_s": 0.7516270840000026,
+     "median_cpu_s": 0.6310875,
+     "peak_rss_mb": 277.46875
+    }
+   ]
+  },
+  {
+   "case": "end to end, 4k 3840x2160, small (3134 different pixels)",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-pixel",
+     "argv": "./blood-pixel $DATA/pixel/4k-small.a.png $DATA/pixel/4k-small.b.png -o $TMP/bpixel-bench-9ir4qtii/ours.png --regions 0",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.11649620900000457,
+       "user_s": 0.10392599999999999,
+       "sys_s": 0.009198,
+       "cpu_s": 0.11312399999999999,
+       "maxrss_bytes": 104464384.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10722266599999841,
+       "user_s": 0.09557,
+       "sys_s": 0.008454,
+       "cpu_s": 0.104024,
+       "maxrss_bytes": 104300544.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10795424999999881,
+       "user_s": 0.096996,
+       "sys_s": 0.007975,
+       "cpu_s": 0.104971,
+       "maxrss_bytes": 104284160.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10996649999999875,
+       "user_s": 0.098976,
+       "sys_s": 0.007049,
+       "cpu_s": 0.106025,
+       "maxrss_bytes": 104284160.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.11572441700000269,
+       "user_s": 0.103264,
+       "sys_s": 0.008929,
+       "cpu_s": 0.11219299999999999,
+       "maxrss_bytes": 104366080.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1148786249999958,
+       "user_s": 0.10252,
+       "sys_s": 0.008374999999999999,
+       "cpu_s": 0.110895,
+       "maxrss_bytes": 104284160.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1122908339999995,
+       "user_s": 0.100009,
+       "sys_s": 0.009307,
+       "cpu_s": 0.109316,
+       "maxrss_bytes": 104300544.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1120592500000015,
+       "user_s": 0.099509,
+       "sys_s": 0.008172,
+       "cpu_s": 0.107681,
+       "maxrss_bytes": 104644608.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.11041441700000121,
+       "user_s": 0.099117,
+       "sys_s": 0.008466999999999999,
+       "cpu_s": 0.107584,
+       "maxrss_bytes": 104300544.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.10758462500000121,
+       "user_s": 0.096402,
+       "sys_s": 0.006954999999999999,
+       "cpu_s": 0.103357,
+       "maxrss_bytes": 104284160.0,
+       "exit": 1.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.11123683350000135,
+     "min_wall_s": 0.10722266599999841,
+     "max_wall_s": 0.11649620900000457,
+     "median_cpu_s": 0.10763249999999999,
+     "peak_rss_mb": 99.796875
+    },
+    {
+     "name": "pixelmatch CLI (node)",
+     "argv": "node ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/pixelmatch/bin/pixelmatch $DATA/pixel/4k-small.a.png $DATA/pixel/4k-small.b.png $TMP/bpixel-bench-9ir4qtii/pm.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.5574669169999993,
+       "user_s": 0.562394,
+       "sys_s": 0.037028,
+       "cpu_s": 0.5994219999999999,
+       "maxrss_bytes": 258555904.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5596340829999988,
+       "user_s": 0.569438,
+       "sys_s": 0.037587999999999996,
+       "cpu_s": 0.607026,
+       "maxrss_bytes": 258129920.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5516141250000004,
+       "user_s": 0.5596169999999999,
+       "sys_s": 0.036073999999999995,
+       "cpu_s": 0.595691,
+       "maxrss_bytes": 291831808.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.566296874999999,
+       "user_s": 0.582715,
+       "sys_s": 0.033935,
+       "cpu_s": 0.61665,
+       "maxrss_bytes": 258342912.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.7049256249999942,
+       "user_s": 0.650812,
+       "sys_s": 0.051636999999999995,
+       "cpu_s": 0.702449,
+       "maxrss_bytes": 291569664.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5789845830000004,
+       "user_s": 0.5811069999999999,
+       "sys_s": 0.037521,
+       "cpu_s": 0.618628,
+       "maxrss_bytes": 291897344.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.6123941250000016,
+       "user_s": 0.609528,
+       "sys_s": 0.04817,
+       "cpu_s": 0.657698,
+       "maxrss_bytes": 258670592.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.6106139999999982,
+       "user_s": 0.585388,
+       "sys_s": 0.047758999999999996,
+       "cpu_s": 0.633147,
+       "maxrss_bytes": 291618816.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5514274579999991,
+       "user_s": 0.557389,
+       "sys_s": 0.036489,
+       "cpu_s": 0.593878,
+       "maxrss_bytes": 258277376.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.5657722909999947,
+       "user_s": 0.573991,
+       "sys_s": 0.035831999999999996,
+       "cpu_s": 0.609823,
+       "maxrss_bytes": 291667968.0,
+       "exit": 66.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.5660345829999969,
+     "min_wall_s": 0.5514274579999991,
+     "max_wall_s": 0.7049256249999942,
+     "median_cpu_s": 0.6132365,
+     "peak_rss_mb": 278.375
+    }
+   ]
+  },
+  {
+   "case": "end to end, 4k 3840x2160, full (445145 different pixels)",
+   "runs": 10,
+   "warmup": 1,
+   "results": [
+    {
+     "name": "blood-pixel",
+     "argv": "./blood-pixel $DATA/pixel/4k-full.a.png $DATA/pixel/4k-full.b.png -o $TMP/bpixel-bench-9ir4qtii/ours.png --regions 0",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.15970279100000084,
+       "user_s": 0.129056,
+       "sys_s": 0.015016999999999999,
+       "cpu_s": 0.144073,
+       "maxrss_bytes": 109264896.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12324229099999684,
+       "user_s": 0.11075,
+       "sys_s": 0.00845,
+       "cpu_s": 0.1192,
+       "maxrss_bytes": 108838912.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.1347501250000036,
+       "user_s": 0.11794299999999999,
+       "sys_s": 0.011001,
+       "cpu_s": 0.128944,
+       "maxrss_bytes": 109248512.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12161366699999832,
+       "user_s": 0.11129599999999999,
+       "sys_s": 0.007463,
+       "cpu_s": 0.11875899999999999,
+       "maxrss_bytes": 108855296.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12073666700000274,
+       "user_s": 0.110465,
+       "sys_s": 0.007286,
+       "cpu_s": 0.117751,
+       "maxrss_bytes": 108838912.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.12561449999999752,
+       "user_s": 0.113176,
+       "sys_s": 0.008697,
+       "cpu_s": 0.121873,
+       "maxrss_bytes": 108838912.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.13730874999999543,
+       "user_s": 0.119492,
+       "sys_s": 0.010159,
+       "cpu_s": 0.129651,
+       "maxrss_bytes": 108838912.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.13906279100000063,
+       "user_s": 0.122127,
+       "sys_s": 0.01057,
+       "cpu_s": 0.132697,
+       "maxrss_bytes": 108871680.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.16250866699999733,
+       "user_s": 0.134412,
+       "sys_s": 0.013,
+       "cpu_s": 0.14741200000000002,
+       "maxrss_bytes": 108838912.0,
+       "exit": 1.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.15768595899999838,
+       "user_s": 0.131577,
+       "sys_s": 0.012521,
+       "cpu_s": 0.144098,
+       "maxrss_bytes": 108855296.0,
+       "exit": 1.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.13602943749999952,
+     "min_wall_s": 0.12073666700000274,
+     "max_wall_s": 0.16250866699999733,
+     "median_cpu_s": 0.1292975,
+     "peak_rss_mb": 104.203125
+    },
+    {
+     "name": "pixelmatch CLI (node)",
+     "argv": "node ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/pixelmatch/bin/pixelmatch $DATA/pixel/4k-full.a.png $DATA/pixel/4k-full.b.png $TMP/bpixel-bench-9ir4qtii/pm.png",
+     "note": "",
+     "samples": [
+      {
+       "wall_s": 0.748150625000001,
+       "user_s": 0.690669,
+       "sys_s": 0.068983,
+       "cpu_s": 0.759652,
+       "maxrss_bytes": 292372480.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.695985708000002,
+       "user_s": 0.663986,
+       "sys_s": 0.055819,
+       "cpu_s": 0.7198049999999999,
+       "maxrss_bytes": 292274176.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.8184530419999945,
+       "user_s": 0.7260059999999999,
+       "sys_s": 0.06922199999999999,
+       "cpu_s": 0.7952279999999999,
+       "maxrss_bytes": 292536320.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.579574166999997,
+       "user_s": 0.584849,
+       "sys_s": 0.038882,
+       "cpu_s": 0.6237309999999999,
+       "maxrss_bytes": 292093952.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.612180875,
+       "user_s": 0.601819,
+       "sys_s": 0.041554999999999995,
+       "cpu_s": 0.643374,
+       "maxrss_bytes": 292421632.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.6109296249999971,
+       "user_s": 0.612123,
+       "sys_s": 0.043452,
+       "cpu_s": 0.655575,
+       "maxrss_bytes": 292208640.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.7416914160000019,
+       "user_s": 0.69499,
+       "sys_s": 0.06787599999999999,
+       "cpu_s": 0.762866,
+       "maxrss_bytes": 292896768.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.703660708000001,
+       "user_s": 0.670706,
+       "sys_s": 0.056761,
+       "cpu_s": 0.727467,
+       "maxrss_bytes": 292487168.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.7052914999999942,
+       "user_s": 0.6691159999999999,
+       "sys_s": 0.060292,
+       "cpu_s": 0.729408,
+       "maxrss_bytes": 292388864.0,
+       "exit": 66.0,
+       "timeout": false
+      },
+      {
+       "wall_s": 0.6780301670000028,
+       "user_s": 0.6543789999999999,
+       "sys_s": 0.054662999999999996,
+       "cpu_s": 0.709042,
+       "maxrss_bytes": 292569088.0,
+       "exit": 66.0,
+       "timeout": false
+      }
+     ],
+     "status": "ok",
+     "reason": "",
+     "median_wall_s": 0.6998232080000015,
+     "min_wall_s": 0.579574166999997,
+     "max_wall_s": 0.8184530419999945,
+     "median_cpu_s": 0.723636,
+     "peak_rss_mb": 279.328125
+    }
+   ]
+  }
+ ]
+}

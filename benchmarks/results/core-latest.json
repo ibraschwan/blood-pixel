@@ -1,0 +1,44 @@
+[
+ {
+  "case": "fhd same",
+  "blood_us": 3426.0,
+  "pm_cold_us": 8106.0,
+  "pm_warm_us": 5014.5,
+  "diff": 0
+ },
+ {
+  "case": "fhd small",
+  "blood_us": 7760.5,
+  "pm_cold_us": 24744.0,
+  "pm_warm_us": 14334.0,
+  "diff": 1282
+ },
+ {
+  "case": "fhd full",
+  "blood_us": 15746.0,
+  "pm_cold_us": 32899.5,
+  "pm_warm_us": 22648.0,
+  "diff": 121112
+ },
+ {
+  "case": "4k same",
+  "blood_us": 12695.0,
+  "pm_cold_us": 23807.5,
+  "pm_warm_us": 20254.5,
+  "diff": 0
+ },
+ {
+  "case": "4k small",
+  "blood_us": 31112.5,
+  "pm_cold_us": 78105.5,
+  "pm_warm_us": 63636.5,
+  "diff": 3134
+ },
+ {
+  "case": "4k full",
+  "blood_us": 45988.5,
+  "pm_cold_us": 91704.5,
+  "pm_warm_us": 79621.0,
+  "diff": 445145
+ }
+]

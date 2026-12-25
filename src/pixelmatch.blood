@@ -1,0 +1,204 @@
+/// Pixel comparison with the same rules as pixelmatch 7.2.0 (ISC, Copyright (c) 2025 Mapbox):
+/// YIQ color distance with a threshold, anti-aliasing detection (Vysniauskas, 2009), and the same
+/// diff-image drawing. Arithmetic is done in f64 in the same order as the JavaScript so results
+/// match pixel for pixel.
+namespace bpixel
+
+@derive(Copy)
+pub struct MatchOptions {
+    pub threshold: f64 = 0.1,
+    pub include_aa: bool = false,
+    pub alpha: f64 = 0.1,
+    pub aa_color: [u8; 3] = [255u8, 255u8, 0u8],
+    pub diff_color: [u8; 3] = [255u8, 0u8, 0u8],
+    pub diff_color_alt: [u8; 3] = [255u8, 0u8, 0u8],
+    pub diff_mask: bool = false,
+    pub checkerboard: bool = true,
+}
+
+/// What a comparison found. `mask[i]` is 1 for each counted (non-anti-aliased) different pixel,
+/// 2 for an anti-aliased one that was skipped, 0 otherwise.
+pub struct MatchResult {
+    pub diff: u64,
+    pub aa: u64,
+    pub mask: Vec<u8>,
+}
+
+fn same_px(img1: [u8], img2: [u8], p: u64, q: u64) -> bool {
+    img1[p] == img2[q] && img1[p + 1] == img2[q + 1] && img1[p + 2] == img2[q + 2] && img1[p + 3] == img2[q + 3]
+}
+
+fn bg(k: u64, checkerboard: bool) -> (f64, f64, f64) {
+    if !checkerboard { return (255.0, 255.0, 255.0) }
+    let kf = k.to_f64()
+    let rb = 48.0 + 159.0 * (k % 2).to_f64()
+    let gb = 48.0 + 159.0 * ((kf / 1.618033988749895).to_u64() % 2).to_f64()
+    let bb = 48.0 + 159.0 * ((kf / 2.618033988749895).to_u64() % 2).to_f64()
+    (rb, gb, bb)
+}
+
+/// Squared YIQ distance between pixel `k` of `img1` and pixel `m` of `img2`; negative when the
+/// second pixel is darker. The caller knows the pixels differ.
+pub fn color_delta(img1: [u8], img2: [u8], k: u64, m: u64, checkerboard: bool) -> f64 {
+    let r1 = img1[k].to_f64()
+    let g1 = img1[k + 1].to_f64()
+    let b1 = img1[k + 2].to_f64()
+    let a1 = img1[k + 3].to_f64()
+    let r2 = img2[m].to_f64()
+    let g2 = img2[m + 1].to_f64()
+    let b2 = img2[m + 2].to_f64()
+    let a2 = img2[m + 3].to_f64()
+    let dr = r1 - r2
+    let dg = g1 - g2
+    let db = b1 - b2
+    let da = a1 - a2
+    if a1 < 255.0 || a2 < 255.0 {
+        let (rb, gb, bb) = bg(k, checkerboard)
+        dr = (r1 * a1 - r2 * a2 - rb * da) / 255.0
+        dg = (g1 * a1 - g2 * a2 - gb * da) / 255.0
+        db = (b1 * a1 - b2 * a2 - bb * da) / 255.0
+    }
+    let y = dr * 0.29889531 + dg * 0.58662247 + db * 0.11448223
+    let i = dr * 0.59597799 - dg * 0.27417610 - db * 0.32180189
+    let q = dr * 0.21147017 - dg * 0.52261711 + db * 0.31114694
+    let delta = 0.5053 * y * y + 0.299 * i * i + 0.1957 * q * q
+    if y > 0.0 { 0.0 - delta } else { delta }
+}
+
+fn brightness_delta(img: [u8], k: u64, m: u64, checkerboard: bool) -> f64 {
+    let r1 = img[k].to_f64()
+    let g1 = img[k + 1].to_f64()
+    let b1 = img[k + 2].to_f64()
+    let a1 = img[k + 3].to_f64()
+    let r2 = img[m].to_f64()
+    let g2 = img[m + 1].to_f64()
+    let b2 = img[m + 2].to_f64()
+    let a2 = img[m + 3].to_f64()
+    let dr = r1 - r2
+    let dg = g1 - g2
+    let db = b1 - b2
+    let da = a1 - a2
+    if dr == 0.0 && dg == 0.0 && db == 0.0 && da == 0.0 { return 0.0 }
+    if a1 < 255.0 || a2 < 255.0 {
+        let (rb, gb, bb) = bg(k, checkerboard)
+        dr = (r1 * a1 - r2 * a2 - rb * da) / 255.0
+        dg = (g1 * a1 - g2 * a2 - gb * da) / 255.0
+        db = (b1 * a1 - b2 * a2 - bb * da) / 255.0
+    }
+    dr * 0.29889531 + dg * 0.58662247 + db * 0.11448223
+}
+
+fn has_many_siblings(img: [u8], x1: u64, y1: u64, w: u64, h: u64) -> bool {
+    let x0 = if x1 > 0 { x1 - 1 } else { 0 }
+    let y0 = if y1 > 0 { y1 - 1 } else { 0 }
+    let x2 = std.num.min(x1 + 1, w - 1)
+    let y2 = std.num.min(y1 + 1, h - 1)
+    let c = (y1 * w + x1) * 4
+    let zeroes: u64 = if x1 == x0 || x1 == x2 || y1 == y0 || y1 == y2 { 1 } else { 0 }
+    for x in x0..x2 + 1 {
+        for y in y0..y2 + 1 {
+            if x == x1 && y == y1 { continue }
+            if same_px(img, img, c, (y * w + x) * 4) { zeroes += 1 }
+            if zeroes > 2 { return true }
+        }
+    }
+    false
+}
+
+/// Whether pixel (x1, y1) of `img` looks like anti-aliasing; `other` is the image it is compared with.
+fn antialiased(img: [u8], other: [u8], x1: u64, y1: u64, w: u64, h: u64, checkerboard: bool) -> bool {
+    let x0 = if x1 > 0 { x1 - 1 } else { 0 }
+    let y0 = if y1 > 0 { y1 - 1 } else { 0 }
+    let x2 = std.num.min(x1 + 1, w - 1)
+    let y2 = std.num.min(y1 + 1, h - 1)
+    let pos = (y1 * w + x1) * 4
+    let zeroes: u64 = if x1 == x0 || x1 == x2 || y1 == y0 || y1 == y2 { 1 } else { 0 }
+    let min: f64 = 0.0
+    let max: f64 = 0.0
+    let min_x: u64 = 0
+    let min_y: u64 = 0
+    let max_x: u64 = 0
+    let max_y: u64 = 0
+    for x in x0..x2 + 1 {
+        for y in y0..y2 + 1 {
+            if x == x1 && y == y1 { continue }
+            let delta = brightness_delta(img, pos, (y * w + x) * 4, checkerboard)
+            if delta == 0.0 {
+                zeroes += 1
+                if zeroes > 2 { return false }
+            } else if delta < min {
+                min = delta
+                min_x = x
+                min_y = y
+            } else if delta > max {
+                max = delta
+                max_x = x
+                max_y = y
+            }
+        }
+    }
+    if min == 0.0 || max == 0.0 { return false }
+    (has_many_siblings(img, min_x, min_y, w, h) && has_many_siblings(other, min_x, min_y, w, h))
+        || (has_many_siblings(img, max_x, max_y, w, h) && has_many_siblings(other, max_x, max_y, w, h))
+}
+
+fn draw(mut out: [u8], pos: u64, c: [u8; 3]) {
+    out[pos] = c[0]
+    out[pos + 1] = c[1]
+    out[pos + 2] = c[2]
+    out[pos + 3] = 255u8
+}
+
+fn draw_gray(img: [u8], i: u64, alpha: f64, mut out: [u8]) {
+    let r = img[i].to_f64()
+    let g = img[i + 1].to_f64()
+    let b = img[i + 2].to_f64()
+    let a = img[i + 3].to_f64()
+    let val = 255.0 + (r * 0.29889531 + g * 0.58662247 + b * 0.11448223 - 255.0) * alpha * a / 255.0
+    let v = val.to_u8()
+    out[i] = v
+    out[i + 1] = v
+    out[i + 2] = v
+    out[i + 3] = 255u8
+}
+
+/// Compares two `w x h` RGBA buffers. With `draw_output`, `out` (same size, zero-filled by the
+/// caller) receives the diff image pixelmatch would draw.
+pub fn match_rgba(img1: [u8], img2: [u8], w: u64, h: u64, o: MatchOptions, draw_output: bool, mut out: [u8]) -> MatchResult {
+    let len = w * h
+    let mask: Vec<u8> = Vec.filled(len, 0u8)
+    let identical = img1 == img2
+    if identical {
+        if draw_output && !o.diff_mask {
+            for i in 0..len { draw_gray(img1, i * 4, o.alpha, mut out) }
+        }
+        return MatchResult { diff: 0, aa: 0, mask }
+    }
+    let max_delta = 35215.0 * o.threshold * o.threshold
+    let diff: u64 = 0
+    let aa: u64 = 0
+    for i in 0..len {
+        let pos = i * 4
+        let delta = if same_px(img1, img2, pos, pos) { 0.0 } else { color_delta(img1, img2, pos, pos, o.checkerboard) }
+        let ad = if delta < 0.0 { 0.0 - delta } else { delta }
+        if ad > max_delta {
+            let x = i % w
+            let y = i / w
+            let excluded = !o.include_aa && (antialiased(img1, img2, x, y, w, h, o.checkerboard) || antialiased(img2, img1, x, y, w, h, o.checkerboard))
+            if excluded {
+                aa += 1
+                mask[i] = 2u8
+                if draw_output && !o.diff_mask { draw(mut out, pos, o.aa_color) }
+            } else {
+                diff += 1
+                mask[i] = 1u8
+                if draw_output {
+                    if delta < 0.0 { draw(mut out, pos, o.diff_color_alt) } else { draw(mut out, pos, o.diff_color) }
+                }
+            }
+        } else if draw_output && !o.diff_mask {
+            draw_gray(img1, pos, o.alpha, mut out)
+        }
+    }
+    MatchResult { diff, aa, mask }
+}

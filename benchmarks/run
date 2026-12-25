@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""blood-pixel benchmark against pixelmatch 7.x (with pngjs), on the same images and options.
+
+Usage: PIXELMATCH_DIR=/path/to/node_modules benchmarks/run [--data DIR] [--runs N]
+Needs: ./blood-pixel, node, pixelmatch + pngjs in PIXELMATCH_DIR, Pillow (for generate-data).
+
+Part 1, end to end: each CLI decodes two PNGs, compares them and writes a diff PNG.
+  Checked: same different-pixel count, and pixel-identical diff images.
+Part 2, core only: pre-decoded RGBA in memory, timed inside each process.
+  blood-pixel --raw --timing reports its match time; for pixelmatch, one Node process reports its
+  first call (cold JIT) and the median of 10 later calls (warm JIT).
+"""
+import argparse
+import json
+import os
+import re
+import statistics
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import benchlib as bl  # noqa: E402
+
+ROOT = os.path.dirname(HERE)
+REF = os.path.join(ROOT, "tests", "pm_ref.mjs")
+SIZES = {"fhd": (1920, 1080), "4k": (3840, 2160)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=os.path.join(HERE, "data"))
+    ap.add_argument("--runs", type=int, default=10)
+    a = ap.parse_args()
+    pmdir = os.environ.get("PIXELMATCH_DIR")
+    if not pmdir:
+        sys.exit("set PIXELMATCH_DIR to a node_modules folder with pixelmatch and pngjs")
+    subprocess.run(["/usr/bin/python3" if os.path.exists("/usr/bin/python3") else sys.executable,
+                    os.path.join(HERE, "generate-data"), a.data], check=True)
+    bp = os.path.join(ROOT, "blood-pixel")
+    pm_cli = os.path.join(pmdir, "pixelmatch", "bin", "pixelmatch")
+    tmp = tempfile.mkdtemp(prefix="bpixel-bench-")
+    cases = []
+    core_rows = []
+    for res, (w, h) in SIZES.items():
+        for kind in ("same", "small", "full"):
+            pa = os.path.join(a.data, f"{res}-{kind}.a.png")
+            pb = os.path.join(a.data, f"{res}-{kind}.b.png")
+            ours_png = os.path.join(tmp, "ours.png")
+            ref_png = os.path.join(tmp, "ref.png")
+            want = json.loads(subprocess.run(["node", REF, "match", pa, pb, ref_png, "{}"], capture_output=True,
+                                             text=True, check=True).stdout)["diff"]
+
+            def check_count(path, png):
+                def chk(_):
+                    txt = open(path).read()
+                    m = re.search(r"different pixels: (\d+)", txt)
+                    if not m or int(m.group(1)) != want:
+                        return f"count {m.group(1) if m else '?'} != {want}"
+                    same = subprocess.run(["node", REF, "pixels", png, ref_png], capture_output=True, text=True).stdout.strip()
+                    return "" if same == "same" else "diff image differs from pixelmatch's"
+                return chk
+            o1, o2 = os.path.join(tmp, "o1.txt"), os.path.join(tmp, "o2.txt")
+            cmds = [
+                bl.Cmd("blood-pixel", [bp, pa, pb, "-o", ours_png, "--regions", "0"], o1,
+                       check=check_count(o1, ours_png), ok_codes=(0, 1)),
+                bl.Cmd("pixelmatch CLI (node)", ["node", pm_cli, pa, pb, os.path.join(tmp, "pm.png")], o2,
+                       check=check_count(o2, os.path.join(tmp, "pm.png")), ok_codes=(0, 66)),
+            ]
+            r = bl.run_suite(f"end to end, {res} {w}x{h}, {kind} ({want} different pixels)", cmds, runs=a.runs)
+            cases.append(r)
+            # Core-only timing on raw RGBA.
+            ra = os.path.join(a.data, f"{res}-{kind}.a.rgba")
+            rb = os.path.join(a.data, f"{res}-{kind}.b.rgba")
+            ours, cold, warm = [], [], []
+            for _ in range(a.runs):
+                p = subprocess.run([bp, ra, rb, "--raw", f"{w}x{h}", "--timing", "--json", "--regions", "0",
+                                    "-o", os.path.join(tmp, "raw.png")], capture_output=True, text=True)
+                ours.append(int(re.search(r"match=(\d+)", p.stderr).group(1)))
+                got = json.loads(p.stdout)["different_pixels"]
+                q = json.loads(subprocess.run(["node", os.path.join(HERE, "competitors", "pixelmatch_core.mjs"), ra, rb,
+                                               str(w), str(h), "10"], capture_output=True, text=True,
+                                              env=dict(os.environ, PIXELMATCH_DIR=pmdir), check=True).stdout)
+                cold.append(q["cold_us"])
+                warm.append(q["warm_us"])
+                if got != q["diff"]:
+                    sys.exit(f"core count mismatch {got} vs {q['diff']}")
+            row = {"case": f"{res} {kind}", "blood_us": statistics.median(ours),
+                   "pm_cold_us": statistics.median(cold), "pm_warm_us": statistics.median(warm), "diff": want}
+            core_rows.append(row)
+            print(f"   core {row}")
+    env = bl.environment({"node": ["node", "--version"],
+                          "pixelmatch": ["node", "-p", f"require('{pmdir}/pixelmatch/package.json').version"],
+                          "pngjs": ["node", "-p", f"require('{pmdir}/pngjs/package.json').version"]})
+    pre = ("Part 1: each CLI reads two PNGs, compares them with default options (threshold 0.1, "
+           "anti-aliasing detection on) and writes a diff PNG. Every output was checked: same "
+           "different-pixel count as pixelmatch and a pixel-identical diff image. Node start-up "
+           "(~30–40 ms) is part of the pixelmatch time; Blood binaries start in ~1 ms.\n")
+    bl.write_results(os.path.join(HERE, "results"), "blood-pixel", env, cases, pre)
+    with open(os.path.join(HERE, "results", "latest.md"), "a") as f:
+        f.write("\n## Part 2: core comparison on pre-decoded RGBA (median of "
+                f"{a.runs} processes, microseconds)\n\n")
+        f.write("Includes drawing the diff image into memory; excludes file I/O and PNG coding.\n\n")
+        f.write("| case | different px | blood-pixel | pixelmatch cold (1st call) | pixelmatch warm (median of 10 calls) | warm / blood |\n")
+        f.write("|---|---:|---:|---:|---:|---:|\n")
+        for r in core_rows:
+            f.write(f"| {r['case']} | {r['diff']} | {r['blood_us']:.0f} | {r['pm_cold_us']:.0f} | {r['pm_warm_us']:.0f} | "
+                    f"{r['pm_warm_us'] / r['blood_us']:.2f}× |\n")
+        json.dump(core_rows, open(os.path.join(HERE, "results", "core-latest.json"), "w"), indent=1)
+    print("\nwrote benchmarks/results/latest.md")
+
+
+if __name__ == "__main__":
+    main()

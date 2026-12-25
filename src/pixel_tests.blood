@@ -1,0 +1,108 @@
+namespace bpixel
+
+@overflow(wrap)
+fn noise(seed: u64, n: u64) -> Vec<u8> {
+    let v: Vec<u8> = Vec.with_capacity(n)
+    let x = seed
+    for _ in 0..n {
+        x = x ^ (x << 13)
+        x = x ^ (x >> 7)
+        x = x ^ (x << 17)
+        v.push((x >> 24).to_u8())
+    }
+    v
+}
+
+fn solid(w: u64, h: u64, r: u8, g: u8, b: u8, a: u8) -> Vec<u8> {
+    let v: Vec<u8> = Vec.with_capacity(w * h * 4)
+    for _ in 0..w * h {
+        v.push(r)
+        v.push(g)
+        v.push(b)
+        v.push(a)
+    }
+    v
+}
+
+test "png round trip keeps every pixel" {
+    for seed in 1..6 {
+        let w = 3 + seed * 7
+        let h = 2 + seed * 5
+        let px = noise(seed * 7919, w * h * 4)
+        let png = encode_png(w, h, px)
+        let img = decode_png(png)?
+        assert img.width == w
+        assert img.height == h
+        assert img.rgba == px
+    }
+}
+
+test "not a png" {
+    let r = try decode_png(b"GIF89a....")
+    assert r.is_err()
+    let t = try decode_png([137u8, 80u8, 78u8, 71u8, 13u8, 10u8, 26u8, 10u8, 0u8])
+    assert t.is_err()
+}
+
+test "identical images have no different pixels" {
+    let a = noise(42, 16 * 16 * 4)
+    let out: Vec<u8> = Vec.filled(a.len(), 0u8)
+    let r = match_rgba(a, a, 16, 16, MatchOptions {}, true, mut out)
+    assert r.diff == 0
+    // the diff image is the faded original, fully opaque
+    assert out[3] == 255u8
+}
+
+test "a changed block is found and boxed" {
+    let a = solid(20, 10, 255u8, 255u8, 255u8, 255u8)
+    let b = solid(20, 10, 255u8, 255u8, 255u8, 255u8)
+    for y in 2..5 {
+        for x in 10..14 {
+            let p = (y * 20 + x) * 4
+            b[p] = 0u8
+            b[p + 1] = 0u8
+            b[p + 2] = 0u8
+        }
+    }
+    let out: Vec<u8> = Vec.new()
+    let r = match_rgba(a, b, 20, 10, MatchOptions {}, false, mut out)
+    assert r.diff == 12
+    let regions = find_regions(r.mask, 20, 10, 1)
+    assert regions.len() == 1
+    assert regions[0] == Region { x: 10, y: 2, w: 4, h: 3, pixels: 12 }
+}
+
+test "threshold decides what counts" {
+    let a = solid(4, 4, 100u8, 100u8, 100u8, 255u8)
+    let b = solid(4, 4, 104u8, 100u8, 100u8, 255u8)
+    let out: Vec<u8> = Vec.new()
+    let loose = match_rgba(a, b, 4, 4, MatchOptions {}, false, mut out)
+    assert loose.diff == 0
+    let strict = match_rgba(a, b, 4, 4, MatchOptions { threshold: 0.0 }, false, mut out)
+    assert strict.diff == 16
+}
+
+test "darker pixels give a positive delta" {
+    let a: Vec<u8> = [200u8, 200u8, 200u8, 255u8]
+    let b: Vec<u8> = [10u8, 10u8, 10u8, 255u8]
+    assert color_delta(a, b, 0, 0, true) < 0.0
+    assert color_delta(b, a, 0, 0, true) > 0.0
+}
+
+test "percent rounds to two decimals" {
+    assert percent(1, 3) == "33.33"
+    assert percent(0, 10) == "0.00"
+    assert percent(1, 200) == "0.50"
+    assert percent(10, 10) == "100.00"
+}
+
+test "cli parsing" {
+    let c = parse_cli(["a.png", "b.png", "--threshold", "0.2", "-o", "d.png", "--raw", "10x20", "--include-aa"])?
+    assert c.a == "a.png"
+    assert c.output == "d.png"
+    assert c.opts.threshold == 0.2
+    assert c.raw_w == 10
+    assert c.raw_h == 20
+    assert c.opts.include_aa
+    assert (try parse_cli(["a.png"])).is_err()
+}

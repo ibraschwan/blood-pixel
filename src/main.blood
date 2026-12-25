@@ -1,0 +1,181 @@
+/// `blood-pixel BEFORE.png AFTER.png [--output diff.png] [options]`: pixel diff of two images.
+/// Exit status: 0 no different pixels, 1 different, 2 trouble (unreadable file, size mismatch).
+namespace bpixel
+
+pub const USAGE: str = "usage: blood-pixel BEFORE AFTER [--output DIFF.png] [--threshold T] [--include-aa]\n       [--alpha A] [--diff-mask] [--no-checkerboard] [--json] [--regions N] [--gap PX] [--raw WxH] [--timing]\n       blood-pixel --decode IN.png OUT.rgba\n"
+
+pub struct Cli {
+    pub a: str,
+    pub b: str,
+    pub output: str,
+    pub opts: MatchOptions,
+    pub json: bool,
+    pub regions: u64,
+    pub gap: u64,
+    pub raw_w: u64,
+    pub raw_h: u64,
+    pub timing: bool,
+}
+
+@derive(Copy, Show)
+pub struct Usage { pub code: u8 }
+
+fn parse_f64_arg(s: str) -> f64 fails { Usage } {
+    std.num.parse_f64(s) catch { _ => { fail Usage { code: 2 } } }
+}
+
+fn parse_u64_arg(s: str) -> u64 fails { Usage } {
+    std.num.parse_u64(s) catch { _ => { fail Usage { code: 2 } } }
+}
+
+pub fn parse_cli(args: Vec<str>) -> Cli fails { Usage } {
+    let paths: Vec<str> = Vec.new()
+    let c = Cli { a: "", b: "", output: "", opts: MatchOptions {}, json: false, regions: 10, gap: 4, raw_w: 0, raw_h: 0, timing: false }
+    let i: u64 = 0
+    while i < args.len() {
+        let a = args[i]
+        let has_next = i + 1 < args.len()
+        if a == "-h" || a == "--help" { fail Usage { code: 0 } }
+        else if a == "--include-aa" { c.opts.include_aa = true }
+        else if a == "--diff-mask" { c.opts.diff_mask = true }
+        else if a == "--no-checkerboard" { c.opts.checkerboard = false }
+        else if a == "--json" { c.json = true }
+        else if a == "--timing" { c.timing = true }
+        else if a == "-o" || a == "--output" || a == "--threshold" || a == "--alpha" || a == "--regions" || a == "--gap" || a == "--raw" {
+            if !has_next { fail Usage { code: 2 } }
+            let v = args[i + 1]
+            if a == "-o" || a == "--output" { c.output = v.clone() }
+            else if a == "--threshold" { c.opts.threshold = parse_f64_arg(v)? }
+            else if a == "--alpha" { c.opts.alpha = parse_f64_arg(v)? }
+            else if a == "--regions" { c.regions = parse_u64_arg(v)? }
+            else if a == "--gap" { c.gap = parse_u64_arg(v)? }
+            else {
+                let at = v.find("x") catch { _ => { fail Usage { code: 2 } } }
+                c.raw_w = parse_u64_arg(v[0..at])?
+                c.raw_h = parse_u64_arg(v[at + 1..v.len()])?
+            }
+            i += 1
+        } else { paths.push(a.clone()) }
+        i += 1
+    }
+    if paths.len() != 2 { fail Usage { code: 2 } }
+    c.a = paths[0].clone()
+    c.b = paths[1].clone()
+    c
+}
+
+@derive(Show)
+pub struct LoadError { pub msg: str }
+
+pub fn load(path: str, raw_w: u64, raw_h: u64) -> Image needs { std.sys.Fs } fails { LoadError } {
+    let bytes = std.sys.Fs.read(path) catch {
+        std.sys.IoError { kind, .. } => { fail LoadError { msg: "$path: $kind" } },
+    }
+    if raw_w > 0 {
+        if bytes.len() != raw_w * raw_h * 4 { fail LoadError { msg: "$path: expected ${raw_w * raw_h * 4} bytes of RGBA, found ${bytes.len()}" } }
+        return Image { width: raw_w, height: raw_h, rgba: bytes }
+    }
+    decode_png(bytes) catch {
+        PngError.Unsupported { what } => { fail LoadError { msg: "$path: unsupported ${unsupported_name(what)}" } },
+        e => { fail LoadError { msg: "$path: not a readable PNG ($e)" } },
+    }
+}
+
+/// `100 * diff / total` rounded to two decimals, as text.
+pub fn percent(diff: u64, total: u64) -> str {
+    let v = (20000 * diff + total) / (2 * total)
+    let frac = v % 100
+    let pad = if frac < 10 { "0" } else { "" }
+    "${v / 100}.$pad$frac"
+}
+
+pub fn report(c: Cli, img: Image, r: MatchResult, mut out: std.bytes.Bytes) {
+    let total = img.width * img.height
+    let regions = if c.regions > 0 && r.diff > 0 { find_regions(r.mask, img.width, img.height, c.gap) } else { Vec.new() }
+    if c.json {
+        out.push_str("{\"width\":${img.width},\"height\":${img.height},\"different_pixels\":${r.diff},\"antialiased_pixels\":${r.aa},")
+        out.push_str("\"error_percent\":${percent(r.diff, total)},\"region_count\":${regions.len()},\"regions\":[")
+        let shown = std.num.min(c.regions, regions.len())
+        for k in 0..shown {
+            let g = regions[k]
+            if k > 0 { out.push_byte(',') }
+            out.push_str("{\"x\":${g.x},\"y\":${g.y},\"width\":${g.w},\"height\":${g.h},\"pixels\":${g.pixels}}")
+        }
+        out.push_str("]}\n")
+        return
+    }
+    out.push_str("different pixels: ${r.diff}\nerror: ${percent(r.diff, total)}%\n")
+    if r.aa > 0 { out.push_str("anti-aliased pixels ignored: ${r.aa}\n") }
+    if regions.len() > 0 {
+        out.push_str("changed regions: ${regions.len()}\n")
+        let shown = std.num.min(c.regions, regions.len())
+        for k in 0..shown {
+            let g = regions[k]
+            out.push_str("  x=${g.x} y=${g.y} ${g.w}x${g.h} (${g.pixels} px)\n")
+        }
+    }
+}
+
+/// `blood-pixel --decode IN.png OUT.rgba`: writes the decoded 8-bit RGBA pixels and prints `WxH`.
+pub fn decode_main(args: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    if args.len() != 3 {
+        std.sys.Stdio.eprintln(USAGE.trim())
+        return 2
+    }
+    try {
+        let img = load(args[1], 0, 0)?
+        std.sys.Fs.write_atomic(args[2], img.rgba) catch {
+            std.sys.IoError { kind, .. } => { fail LoadError { msg: "${args[2]}: $kind" } },
+        }
+        std.sys.Stdio.write_out("${img.width}x${img.height}\n") catch { std.sys.IoError { .. } => { return 2 } }
+        0
+    } catch {
+        LoadError { msg } => {
+            std.sys.Stdio.eprintln("blood-pixel: $msg")
+            2
+        },
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } {
+    let args = std.os.args()
+    if args.len() > 0 && args[0] == "--decode" { return decode_main(args) }
+    let c = parse_cli(args) catch {
+        Usage { code } => {
+            if code == 0 { let _ = try std.sys.Stdio.write_out(USAGE) } else { std.sys.Stdio.eprintln(USAGE.trim()) }
+            return code
+        },
+    }
+    try {
+        let t0 = std.perf.now_ns()
+        let a = load(c.a, c.raw_w, c.raw_h)?
+        let b = load(c.b, c.raw_w, c.raw_h)?
+        let t1 = std.perf.now_ns()
+        if a.width != b.width || a.height != b.height {
+            std.sys.Stdio.eprintln("blood-pixel: image sizes differ: ${a.width}x${a.height} vs ${b.width}x${b.height}")
+            return 2
+        }
+        let draw = !c.output.is_empty()
+        let diff_img: Vec<u8> = if draw { Vec.filled(a.rgba.len(), 0u8) } else { Vec.new() }
+        let r = match_rgba(a.rgba, b.rgba, a.width, a.height, c.opts, draw, mut diff_img)
+        let t2 = std.perf.now_ns()
+        if draw {
+            std.sys.Fs.write_atomic(c.output, encode_png(a.width, a.height, diff_img)) catch {
+                std.sys.IoError { kind, .. } => { fail LoadError { msg: "${c.output}: $kind" } },
+            }
+        }
+        let t3 = std.perf.now_ns()
+        if c.timing {
+            std.sys.Stdio.eprintln("timing_us read+decode=${(t1 - t0) / 1000} match=${(t2 - t1) / 1000} encode+write=${(t3 - t2) / 1000}")
+        }
+        let out = std.bytes.Bytes.new()
+        report(c, a, r, mut out)
+        std.sys.Stdio.write_out(out) catch { std.sys.IoError { .. } => { return 2 } }
+        if r.diff > 0 { 1 } else { 0 }
+    } catch {
+        LoadError { msg } => {
+            std.sys.Stdio.eprintln("blood-pixel: $msg")
+            2
+        },
+    }
+}
